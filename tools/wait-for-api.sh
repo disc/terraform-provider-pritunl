@@ -9,7 +9,7 @@ echo "Waiting for Pritunl API at '$URL'..."
 
 elapsed=0
 while [ $elapsed -lt $TIMEOUT ]; do
-    if curl -sk "$URL" >/dev/null 2>&1; then
+    if curl -sk "$URL" 2>/dev/null | grep -q "Unauthorized"; then
         echo "Pritunl API is ready after ${elapsed}s"
         exit 0
     fi

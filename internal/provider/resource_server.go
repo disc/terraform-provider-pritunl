@@ -594,10 +594,8 @@ func resourceReadServer(ctx context.Context, d *schema.ResourceData, meta interf
 	if len(organizations) > 0 {
 		organizationsList := make([]string, 0)
 
-		if organizations != nil {
-			for _, organization := range organizations {
-				organizationsList = append(organizationsList, organization.ID)
-			}
+		for _, organization := range organizations {
+			organizationsList = append(organizationsList, organization.ID)
 		}
 
 		declaredOrganizations, ok := d.Get("organization_ids").([]interface{})
@@ -615,9 +613,7 @@ func resourceReadServer(ctx context.Context, d *schema.ResourceData, meta interf
 	if len(server.Groups) > 0 {
 		groupsList := make([]string, 0)
 
-		for _, group := range server.Groups {
-			groupsList = append(groupsList, group)
-		}
+		groupsList = append(groupsList, server.Groups...)
 
 		declaredGroups, ok := d.Get("groups").([]interface{})
 		if !ok {
@@ -647,10 +643,8 @@ func resourceReadServer(ctx context.Context, d *schema.ResourceData, meta interf
 	if len(hosts) > 0 {
 		hostsList := make([]string, 0)
 
-		if hosts != nil {
-			for _, host := range hosts {
-				hostsList = append(hostsList, host.ID)
-			}
+		for _, host := range hosts {
+			hostsList = append(hostsList, host.ID)
 		}
 
 		declaredHosts, ok := d.Get("host_ids").([]interface{})
@@ -962,6 +956,10 @@ func resourceUpdateServer(ctx context.Context, d *schema.ResourceData, meta inte
 		server.DnsMapping = d.Get("dns_mapping").(bool)
 	}
 
+	if d.HasChange("inter_client") {
+		server.InterClient = d.Get("inter_client").(bool)
+	}
+
 	if d.HasChange("vxlan") {
 		server.VxLan = d.Get("vxlan").(bool)
 	}
@@ -1126,24 +1124,22 @@ func diffStringLists(mainList []interface{}, otherList []interface{}) []string {
 func flattenRoutesData(routesList []pritunl.Route) []interface{} {
 	routes := make([]interface{}, 0)
 
-	if routesList != nil {
-		for _, route := range routesList {
-			if route.VirtualNetwork {
-				// skip virtual network route
-				continue
-			}
-
-			routeMap := make(map[string]interface{})
-
-			routeMap["network"] = route.Network
-			routeMap["nat"] = route.Nat
-			routeMap["net_gateway"] = route.NetGateway
-			if route.Comment != "" {
-				routeMap["comment"] = route.Comment
-			}
-
-			routes = append(routes, routeMap)
+	for _, route := range routesList {
+		if route.VirtualNetwork {
+			// skip virtual network route
+			continue
 		}
+
+		routeMap := make(map[string]interface{})
+
+		routeMap["network"] = route.Network
+		routeMap["nat"] = route.Nat
+		routeMap["net_gateway"] = route.NetGateway
+		if route.Comment != "" {
+			routeMap["comment"] = route.Comment
+		}
+
+		routes = append(routes, routeMap)
 	}
 
 	return routes

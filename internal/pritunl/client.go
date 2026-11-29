@@ -50,12 +50,14 @@ type Client interface {
 
 type client struct {
 	httpClient *http.Client
-	baseUrl    string
 }
 
 func (c client) TestApiCall() error {
-	url := fmt.Sprintf("/state")
+	url := "/state"
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -65,7 +67,7 @@ func (c client) TestApiCall() error {
 	body, _ := io.ReadAll(resp.Body)
 
 	if resp.StatusCode != 200 {
-		return fmt.Errorf("Non-200 response on the tests api call\ncode=%d\nbody=%s\n", resp.StatusCode, body)
+		return fmt.Errorf("Non-200 response on the tests api call\ncode=%d\nbody=%s", resp.StatusCode, body)
 	}
 
 	// 401 - invalid credentials
@@ -79,6 +81,9 @@ func (c client) TestApiCall() error {
 func (c client) GetOrganization(id string) (*Organization, error) {
 	url := fmt.Sprintf("/organization/%s", id)
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -102,8 +107,11 @@ func (c client) GetOrganization(id string) (*Organization, error) {
 }
 
 func (c client) GetOrganizations() ([]Organization, error) {
-	url := fmt.Sprintf("/organization")
+	url := "/organization"
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -131,6 +139,9 @@ func (c client) CreateOrganization(name string) (*Organization, error) {
 
 	url := "/organization"
 	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonStr))
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -160,6 +171,9 @@ func (c client) UpdateOrganization(id string, organization *Organization) error 
 
 	url := fmt.Sprintf("/organization/%s", id)
 	req, err := http.NewRequest("PUT", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -178,6 +192,9 @@ func (c client) UpdateOrganization(id string, organization *Organization) error 
 func (c client) DeleteOrganization(id string) error {
 	url := fmt.Sprintf("/organization/%s", id)
 	req, err := http.NewRequest("DELETE", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -196,6 +213,9 @@ func (c client) DeleteOrganization(id string) error {
 func (c client) GetServer(id string) (*Server, error) {
 	url := fmt.Sprintf("/server/%s", id)
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -219,8 +239,11 @@ func (c client) GetServer(id string) (*Server, error) {
 }
 
 func (c client) GetServers() ([]Server, error) {
-	url := fmt.Sprintf("/server")
+	url := "/server"
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -424,9 +447,15 @@ func (c client) CreateServer(serverData map[string]interface{}) (*Server, error)
 	}
 
 	jsonData, err := serverStruct.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
 
 	url := "/server"
 	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -456,6 +485,9 @@ func (c client) UpdateServer(id string, server *Server) error {
 
 	url := fmt.Sprintf("/server/%s", id)
 	req, err := http.NewRequest("PUT", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -474,6 +506,9 @@ func (c client) UpdateServer(id string, server *Server) error {
 func (c client) DeleteServer(id string) error {
 	url := fmt.Sprintf("/server/%s", id)
 	req, err := http.NewRequest("DELETE", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -492,6 +527,9 @@ func (c client) DeleteServer(id string) error {
 func (c client) GetOrganizationsByServer(serverId string) ([]Organization, error) {
 	url := fmt.Sprintf("/server/%s/organization", serverId)
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -505,7 +543,10 @@ func (c client) GetOrganizationsByServer(serverId string) ([]Organization, error
 	}
 
 	var organizations []Organization
-	json.Unmarshal(body, &organizations)
+	err = json.Unmarshal(body, &organizations)
+	if err != nil {
+		return nil, fmt.Errorf("GetOrganizationsByServer: %s: body=%s", err, body)
+	}
 
 	return organizations, nil
 }
@@ -513,6 +554,9 @@ func (c client) GetOrganizationsByServer(serverId string) ([]Organization, error
 func (c client) AttachOrganizationToServer(organizationId, serverId string) error {
 	url := fmt.Sprintf("/server/%s/organization/%s", serverId, organizationId)
 	req, err := http.NewRequest("PUT", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -531,6 +575,9 @@ func (c client) AttachOrganizationToServer(organizationId, serverId string) erro
 func (c client) DetachOrganizationFromServer(organizationId, serverId string) error {
 	url := fmt.Sprintf("/server/%s/organization/%s", serverId, organizationId)
 	req, err := http.NewRequest("DELETE", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -549,6 +596,9 @@ func (c client) DetachOrganizationFromServer(organizationId, serverId string) er
 func (c client) StartServer(serverId string) error {
 	url := fmt.Sprintf("/server/%s/operation/start", serverId)
 	req, err := http.NewRequest("PUT", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -567,6 +617,9 @@ func (c client) StartServer(serverId string) error {
 func (c client) StopServer(serverId string) error {
 	url := fmt.Sprintf("/server/%s/operation/stop", serverId)
 	req, err := http.NewRequest("PUT", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -585,6 +638,9 @@ func (c client) StopServer(serverId string) error {
 func (c client) GetRoutesByServer(serverId string) ([]Route, error) {
 	url := fmt.Sprintf("/server/%s/route", serverId)
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -598,16 +654,25 @@ func (c client) GetRoutesByServer(serverId string) ([]Route, error) {
 	}
 
 	var routes []Route
-	json.Unmarshal(body, &routes)
+	err = json.Unmarshal(body, &routes)
+	if err != nil {
+		return nil, fmt.Errorf("GetRoutesByServer: %s: body=%s", err, body)
+	}
 
 	return routes, nil
 }
 
 func (c client) AddRouteToServer(serverId string, route Route) error {
 	jsonData, err := json.Marshal(route)
+	if err != nil {
+		return err
+	}
 
 	url := fmt.Sprintf("/server/%s/route", serverId)
 	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -625,9 +690,15 @@ func (c client) AddRouteToServer(serverId string, route Route) error {
 
 func (c client) AddRoutesToServer(serverId string, routes []Route) error {
 	jsonData, err := json.Marshal(routes)
+	if err != nil {
+		return err
+	}
 
 	url := fmt.Sprintf("/server/%s/routes", serverId)
 	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -645,9 +716,15 @@ func (c client) AddRoutesToServer(serverId string, routes []Route) error {
 
 func (c client) UpdateRouteOnServer(serverId string, route Route) error {
 	jsonData, err := json.Marshal(route)
+	if err != nil {
+		return err
+	}
 
 	url := fmt.Sprintf("/server/%s/route/%s", serverId, route.GetID())
 	req, err := http.NewRequest("PUT", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -666,6 +743,9 @@ func (c client) UpdateRouteOnServer(serverId string, route Route) error {
 func (c client) DeleteRouteFromServer(serverId string, route Route) error {
 	url := fmt.Sprintf("/server/%s/route/%s", serverId, route.GetID())
 	req, err := http.NewRequest("DELETE", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -684,6 +764,9 @@ func (c client) DeleteRouteFromServer(serverId string, route Route) error {
 func (c client) GetUser(id string, orgId string) (*User, error) {
 	url := fmt.Sprintf("/user/%s/%s", orgId, id)
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -713,6 +796,9 @@ func (c client) CreateUser(newUser User) (*User, error) {
 
 	url := fmt.Sprintf("/user/%s", newUser.Organization)
 	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -746,6 +832,9 @@ func (c client) UpdateUser(id string, user *User) error {
 
 	url := fmt.Sprintf("/user/%s/%s", user.Organization, id)
 	req, err := http.NewRequest("PUT", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -764,6 +853,9 @@ func (c client) UpdateUser(id string, user *User) error {
 func (c client) DeleteUser(id string, orgId string) error {
 	url := fmt.Sprintf("/user/%s/%s", orgId, id)
 	req, err := http.NewRequest("DELETE", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -780,8 +872,11 @@ func (c client) DeleteUser(id string, orgId string) error {
 }
 
 func (c client) GetHosts() ([]Host, error) {
-	url := fmt.Sprintf("/host")
+	url := "/host"
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -807,6 +902,9 @@ func (c client) GetHosts() ([]Host, error) {
 func (c client) GetHostsByServer(serverId string) ([]Host, error) {
 	url := fmt.Sprintf("/server/%s/host", serverId)
 	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -832,6 +930,9 @@ func (c client) GetHostsByServer(serverId string) ([]Host, error) {
 func (c client) AttachHostToServer(hostId, serverId string) error {
 	url := fmt.Sprintf("/server/%s/host/%s", serverId, hostId)
 	req, err := http.NewRequest("PUT", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -850,6 +951,9 @@ func (c client) AttachHostToServer(hostId, serverId string) error {
 func (c client) DetachHostFromServer(hostId, serverId string) error {
 	url := fmt.Sprintf("/server/%s/host/%s", serverId, hostId)
 	req, err := http.NewRequest("DELETE", url, nil)
+	if err != nil {
+		return err
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {

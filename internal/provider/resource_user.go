@@ -142,9 +142,7 @@ func resourceUserRead(_ context.Context, d *schema.ResourceData, meta interface{
 	if len(user.Groups) > 0 {
 		groupsList := make([]string, 0)
 
-		for _, group := range user.Groups {
-			groupsList = append(groupsList, group)
-		}
+		groupsList = append(groupsList, user.Groups...)
 
 		declaredGroups, ok := d.Get("groups").([]interface{})
 		if !ok {
