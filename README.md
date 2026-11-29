@@ -9,8 +9,8 @@
 
 [![Release](https://img.shields.io/github/v/release/disc/terraform-provider-pritunl)](https://github.com/disc/terraform-provider-pritunl/releases)
 [![Registry](https://img.shields.io/badge/registry-doc%40latest-lightgrey?logo=terraform)](https://registry.terraform.io/providers/disc/pritunl/latest/docs)
-[![License](https://img.shields.io/badge/License-MPL%202.0-brightgreen.svg)](https://github.com/disc/terraform-provider-pritunl/blob/master/LICENSE)  
-[![Go Report Card](https://goreportcard.com/badge/github.com/disc/terraform-provider-pritunl)](https://goreportcard.com/report/github.com/disc/terraform-provider-pritunl)
+[![License](https://img.shields.io/badge/License-MPL%202.0-brightgreen.svg)](https://github.com/disc/terraform-provider-pritunl/blob/master/LICENSE)
+[![CI](https://github.com/disc/terraform-provider-pritunl/actions/workflows/tests.yaml/badge.svg?branch=master)](https://github.com/disc/terraform-provider-pritunl/actions/workflows/tests.yaml)
 
 - Website: https://www.terraform.io
 - Pritunl VPN Server: https://pritunl.com/
@@ -22,7 +22,7 @@
 
 ## Requirements
 -	[Terraform](https://www.terraform.io/downloads.html) >=0.14.x
--	[Go](https://golang.org/doc/install) 1.25.x (to build the provider plugin)
+-	[Go](https://golang.org/doc/install) 1.26.x (to build the provider plugin)
 
 ## Building The Provider
 
