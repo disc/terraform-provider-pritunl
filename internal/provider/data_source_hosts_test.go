@@ -1,7 +1,6 @@
 package provider
 
 import (
-	"fmt"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 	"testing"
 )
@@ -22,11 +21,11 @@ func TestDataSourceHosts(t *testing.T) {
 }
 
 func testPritunlHostsConfig() string {
-	return fmt.Sprintf(`
+	return `
 data "pritunl_hosts" "my-server-hosts" {}
 
 output "num_hosts" {
   value = length(data.pritunl_hosts.my-server-hosts.hosts)
 }
-`)
+`
 }
