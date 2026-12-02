@@ -530,10 +530,12 @@ func resourceReadServer(ctx context.Context, d *schema.ResourceData, meta interf
 	}
 
 	// get routes
-	routes, err := apiClient.GetRoutesByServer(d.Id())
+	routesWithServerLinks, err := apiClient.GetRoutesByServer(d.Id())
 	if err != nil {
 		return diag.FromErr(err)
 	}
+
+	routes := filterServerLinksForRoutes(routesWithServerLinks)
 
 	// get hosts
 	hosts, err := apiClient.GetHostsByServer(d.Id())
@@ -972,7 +974,19 @@ func resourceUpdateServer(ctx context.Context, d *schema.ResourceData, meta inte
 		server.DnsServers = dnsServers
 	}
 
-	// Stop server before applying any change
+	links, err := apiClient.GetLinksByServer(server.ID)
+	if err != nil {
+		return diag.Errorf("Error on getting links by the server: %s", err)
+	}
+
+	// Stop servers before applying any change
+	for _, link := range links {
+		err := apiClient.StopServer(link.ID)
+		if err != nil {
+			return diag.Errorf("Error on stopping linked server: %s", err)
+		}
+	}
+
 	err = apiClient.StopServer(d.Id())
 	if err != nil {
 		return diag.Errorf("Error on stopping server: %s", err)
@@ -1067,6 +1081,12 @@ func resourceUpdateServer(ctx context.Context, d *schema.ResourceData, meta inte
 	}
 
 	if shouldServerBeStarted {
+		for _, link := range links {
+			err := apiClient.StartServer(link.ID)
+			if err != nil {
+				return diag.Errorf("Error on starting linked server: %s", err)
+			}
+		}
 		err = apiClient.StartServer(d.Id())
 		if err != nil {
 			return diag.Errorf("Error on starting server: %s", err)
@@ -1184,4 +1204,15 @@ func matchStringEntitiesWithSchema(entities []string, declaredEntities []interfa
 	}
 
 	return result
+}
+
+func filterServerLinksForRoutes(routesWithServerLinks []pritunl.Route) []pritunl.Route {
+	routes := make([]pritunl.Route, 0)
+	for _, route := range routesWithServerLinks {
+		if route.ServerLink {
+			continue
+		}
+		routes = append(routes, route)
+	}
+	return routes
 }
