@@ -9,7 +9,7 @@ type Route struct {
 	Nat            bool   `json:"nat"`
 	Comment        string `json:"comment,omitempty"`
 	VirtualNetwork bool   `json:"virtual_network,omitempty"`
-	WgNetwork      string `json:"wg_network,omitempty"`
+	WgNetwork      bool   `json:"wg_network,omitempty"`
 	NetworkLink    bool   `json:"network_link,omitempty"`
 	ServerLink     bool   `json:"server_link,omitempty"`
 	NetGateway     bool   `json:"net_gateway,omitempty"`
