@@ -472,6 +472,33 @@ func TestAccPritunlServer(t *testing.T) {
 				},
 			})
 		})
+
+		t.Run("with WireGuard enabled", func(t *testing.T) {
+			serverName := "tfacc-server1"
+			networkWg := "10.6.0.0/24"
+			portWg := 11112
+			routeNetwork := "10.5.0.0/24"
+
+			resource.Test(t, resource.TestCase{
+				PreCheck:          func() { preCheck(t) },
+				ProviderFactories: providerFactories,
+				CheckDestroy:      testPritunlServerDestroy,
+				Steps: []resource.TestStep{
+					{
+						Config: testPritunlServerConfigWithWireGuardAndRoute(serverName, networkWg, portWg, routeNetwork),
+						Check: resource.ComposeTestCheckFunc(
+							resource.TestCheckResourceAttr("pritunl_server.test", "name", serverName),
+							resource.TestCheckResourceAttr("pritunl_server.test", "network_wg", networkWg),
+							resource.TestCheckResourceAttr("pritunl_server.test", "port_wg", strconv.Itoa(portWg)),
+							resource.TestCheckResourceAttr("pritunl_server.test", "route.#", "1"),
+							resource.TestCheckResourceAttr("pritunl_server.test", "route.0.network", routeNetwork),
+						),
+					},
+					// import test
+					importStep("pritunl_server.test"),
+				},
+			})
+		})
 	})
 
 	t.Run("creates a server with error", func(t *testing.T) {
@@ -760,6 +787,21 @@ func testPritunlServerConfigWithAFewAttachedRoutes(name, route1, route2, route3 
 			}
 		}
 	`, name, route1, route2, route3)
+}
+
+func testPritunlServerConfigWithWireGuardAndRoute(name, networkWg string, portWg int, route string) string {
+	return fmt.Sprintf(`
+		resource "pritunl_server" "test" {
+			name       = "%[1]s"
+			network_wg = "%[2]s"
+			port_wg    = %[3]d
+
+			route {
+				network = "%[4]s"
+				comment = "tfacc-route"
+			}
+		}
+	`, name, networkWg, portWg, route)
 }
 
 func testGetServerConfigWithNetworkAndPort(name, network string, port int) string {
