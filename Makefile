@@ -11,7 +11,7 @@ test:
 		-p 80:80/tcp \
 		-p 443:443/tcp \
 		-p 27017:27017/tcp \
-		ghcr.io/jippi/docker-pritunl:1.32.4469.94
+		ghcr.io/jippi/docker-pritunl:1.34.4822.59
 
 	# Wait for MongoDB to be ready inside the container
 	@chmod +x ./tools/wait-for-mongo.sh
