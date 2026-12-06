@@ -17,10 +17,6 @@ test:
 	@chmod +x ./tools/wait-for-mongo.sh
 	./tools/wait-for-mongo.sh tf_pritunl_acc_test 60
 
-	# Wait for Pritunl to create the default administrator
-	@chmod +x ./tools/wait-for-admin.sh
-	./tools/wait-for-admin.sh tf_pritunl_acc_test 90
-
 	# enables an api access for the pritunl user, updates an api token and secret
 	@docker exec -i tf_pritunl_acc_test mongo pritunl < ./tools/mongo.js
 
